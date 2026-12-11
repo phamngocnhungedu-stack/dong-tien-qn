@@ -25,7 +25,7 @@
 (function(){
 var EXEC="https://script.google.com/macros/s/AKfycbwzEOl6_eKD6MlpWYlkiivuXwhxeXwR9iP9T5ofTt1A_V1b-nfALi37_LNN2zKiwqFKqA/exec";
 var LS="qldt_key_v1", CACHE="qldt_html_v1";
-var h=(location.hash.match(/k=([A-Za-z0-9]+)/)||[])[1];
+var h=((location.search+location.hash).match(/k=([A-Za-z0-9]+)/)||[])[1];
 if(h){try{localStorage.setItem(LS,h.toUpperCase())}catch(e){} }
 var key=null;try{key=localStorage.getItem(LS)}catch(e){}
 var box=document.getElementById("boot"), m=document.getElementById("m");
