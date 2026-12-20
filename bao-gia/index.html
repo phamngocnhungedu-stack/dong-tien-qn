@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Báo giá QN">
+<meta name="theme-color" content="#4e9435">
+<meta name="robots" content="noindex,nofollow">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Báo giá Quân Nhung</title>
+<style>
+#boot{font:16px -apple-system,sans-serif;padding:24px;color:#2d5e1f;max-width:420px;margin:12vh auto;text-align:center}
+#boot img{width:96px;height:96px;border-radius:22px}
+#boot input{width:100%;box-sizing:border-box;font-size:18px;padding:12px;border:1px solid #9b9;border-radius:10px;margin:12px 0;text-align:center;text-transform:uppercase}
+#boot button{width:100%;font-size:17px;padding:12px;border:0;border-radius:10px;background:#4e9435;color:#fff}
+#boot .err{color:#b44;margin-top:10px}
+</style>
+</head><body>
+<div id="boot"><img src="icon-180.png" alt=""><h2>Báo giá Quân Nhung</h2><p id="m">Đang tải...</p></div>
+<script>
+(function(){
+var EXEC="https://script.google.com/macros/s/AKfycbwqdv3fX3uPI5xRR1actNzbuiVxquroeAHjZi5FqjMa2raej72qbaeKyBSeNTB90WvlWg/exec";
+var LS="bgqn_key_v1", CACHE="bgqn_html_v1";
+var h=((location.search+location.hash).match(/k=([A-Za-z0-9]+)/)||[])[1];
+if(h){try{localStorage.setItem(LS,h.toUpperCase())}catch(e){} try{history.replaceState(null,"",location.pathname)}catch(e){} }
+var key=null;try{key=localStorage.getItem(LS)}catch(e){}
+var box=document.getElementById("boot"), m=document.getElementById("m");
+function ask(msg){
+  box.innerHTML='<img src="icon-180.png" alt=""><h2>Báo giá Quân Nhung</h2><p>Nhập mã kết nối (chỉ làm 1 lần trên máy này)</p><input id="k" autocomplete="off" autocapitalize="characters" placeholder="Mã kết nối"><button id="b">Mở app</button>'+(msg?'<p class="err">'+msg+'</p>':'');
+  document.getElementById("b").onclick=function(){var v=document.getElementById("k").value.replace(/\s+/g,"").toUpperCase();if(!v)return;try{localStorage.setItem(LS,v)}catch(e){}key=v;box.innerHTML='<p>Đang tải...</p>';load();};
+}
+function inject(html){
+  var d=new DOMParser().parseFromString(html,"text/html");
+  Array.prototype.forEach.call(d.head.querySelectorAll("style"),function(x){var y=document.createElement("style");y.textContent=x.textContent;document.head.appendChild(y);});
+  var sc=Array.prototype.slice.call(d.body.querySelectorAll("script"));sc.forEach(function(x){x.remove();});
+  document.body.innerHTML=d.body.innerHTML;
+  sc.forEach(function(x){var y=document.createElement("script");y.textContent=x.textContent;document.body.appendChild(y);});
+}
+function load(){
+  fetch(EXEC+"?action=html&key="+encodeURIComponent(key),{redirect:"follow",credentials:"omit"})
+  .then(function(r){return r.text()})
+  .then(function(t){
+    if(t.charAt(0)==="{"){var j={};try{j=JSON.parse(t)}catch(e){} if(j.ok===false){try{localStorage.removeItem(LS)}catch(e){} ask(j.error==="Sai mã kết nối"?"Mã không đúng, nhập lại.":(j.error||"Lỗi máy chủ"));return;}}
+    try{localStorage.setItem(CACHE,t)}catch(e){}
+    inject(t);
+  })
+  .catch(function(e){
+    var c=null;try{c=localStorage.getItem(CACHE)}catch(x){}
+    if(c){inject(c);return;}
+    m.textContent="Không tải được app ("+e.message+"). Kiểm tra mạng rồi mở lại.";
+  });
+}
+if(!key) ask(); else load();
+})();
+</script>
+</body></html>
