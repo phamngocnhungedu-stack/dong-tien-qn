@@ -106,8 +106,8 @@ const BASE=[
 ["trứng gà",166,14.8,.5,11.6,50],["trứng",166,14.8,.5,11.6,50],["đậu phụ",95,10.9,.7,5.4,80],["sữa đậu nành",28,3.1,.4,1.6,200],["sữa tươi không đường",62,3.2,4.8,3.4,180],["sữa chua",90,3.5,14,2,100],
 ["rau muống luộc",23,3,3,.2,150],["rau cải luộc",17,1.7,2.5,.2,150],["bí xanh",12,.6,2.4,0,150],["cà chua",20,.6,4,.2,100],["dưa chuột",15,.8,3,.1,100],
 ["cam",38,.9,8.4,.1,150],["chuối",90,1.1,22,.3,100],["táo",52,.3,14,.2,150],["lạc rang",580,26,16,49,30],["dầu ăn",900,0,0,100,10],["cà phê đen",2,.1,0,0,100],
-["thịt xào",220,18,3,15,100],["bắp cải luộc",22,1.2,4,.1,100],["cháo canh",90,4.5,13,2.2,400],["cà phê sữa",85,2,13,2.8,150]];
-const ALIAS={"cơm":"cơm trắng","thịt lợn xào":"thịt xào","thịt heo xào":"thịt xào","bắp cải":"bắp cải luộc","cf đen":"cà phê đen","cf sữa":"cà phê sữa","cafe sữa":"cà phê sữa"};
+["thịt xào",220,18,3,15,100],["bắp cải luộc",22,1.2,4,.1,100],["cháo canh",90,4.5,13,2.2,400],["cà phê sữa",85,2,13,2.8,150],["trứng cút",158,13,.4,11,10],["giò lụa",136,21.5,0,5.5,100]];
+const ALIAS={"cơm":"cơm trắng","thịt lợn xào":"thịt xào","thịt heo xào":"thịt xào","bắp cải":"bắp cải luộc","cf đen":"cà phê đen","cf sữa":"cà phê sữa","cafe sữa":"cà phê sữa","cà phê nâu":"cà phê sữa","cf nâu":"cà phê sữa","cafe nâu":"cà phê sữa","giò":"giò lụa","chả lụa":"giò lụa","cút":"trứng cút"};
 const $=id=>document.getElementById(id),P=['age','height','weight','act','goal','end','bf'],MEALS=['Sáng','Trưa','Tối','Phụ'],SHARE={'Sáng':.25,'Trưa':.35,'Tối':.3,'Phụ':.1};
 let meta={p:{act:'1.375',bf:'0'},kg:{},food:[],u:0},days={};
 try{const o=JSON.parse(localStorage.getItem('soCalo2'));if(o){meta=o.meta;days=o.days}
@@ -211,16 +211,23 @@ $('recent').innerHTML=recent.map((x,i)=>`<button class="alt" data-r="${i}">${esc
 stats(t)}
 let recent=[];
 const foods=()=>meta.food.concat(BASE);
-const UNIT=/^(g|gr|gam|gram|ml)$/,PIECE=/^(quả|bát|chén|cái|cốc|ly|hộp|miếng|ổ|củ|trái|nắm|thìa|muỗng)$/;
+const UNIT=/^(g|gr|gam|gram|ml)$/,PIECE=/^(quả|bát|chén|cái|cốc|ly|hộp|miếng|ổ|củ|trái|nắm|thìa|muỗng|phần|suất|đĩa|gói)$/;
 const NUM={'nửa':.5,'một':1,'hai':2,'ba':3,'bốn':4};
 // instant parse: only known food names; anything else goes to Claude
-function parse(part){const w=part.normalize('NFC').trim().toLowerCase().replace(/(một|1) nửa|1\/2/g,'nửa').replace(/(nắm|năm) tay/g,'nắm').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)([^\d\s.])/g,'$1 $2').split(/\s+/);
-let n=null,unit='',g=0;const rest=[];
-w.forEach(t=>{if(n===null&&/^\d+(\.\d+)?$/.test(t))n=+t;else if(n===null&&t in NUM)n=NUM[t];else if(UNIT.test(t))g=1;else if(PIECE.test(t)&&!unit)unit=t;else rest.push(t)});
-const name=rest.join(' '),f=foods().find(f=>f[0]===(ALIAS[name]||name));if(!f||!(n>0))return null;
+const isNum=t=>/^\d+(\.\d+)?$/.test(t)||Object.hasOwn(NUM,t);
+const isName=t=>!isNum(t)&&!UNIT.test(t)&&!PIECE.test(t)&&!t.startsWith('ít_')&&t!=='đá';
+function split(text){const s=' '+text.normalize('NFC').toLowerCase().replace(/ (coc|bat|mieng)(?= |$)/g,(m,u)=>' '+{coc:'cốc',bat:'bát',mieng:'miếng'}[u]).replace(/(một|1) nửa|1\/2/g,'nửa').replace(/(nắm|năm) tay/g,'nắm').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)([^\d\s.,;+])/g,'$1 $2').replace(/ba chỉ/g,'ba_chỉ').replace(/ít (bánh|bún|phở|sợi|cơm|sữa|đường)/g,'ít_$1').replace(/ (và|với|thêm) (?=(\d+|nửa|một|hai|ba|bốn) )/g,', ');
+const out=[];s.split(/[;\n+,]|(?<!\d)\.|\.(?!\d)/).forEach(part=>{const w=part.trim().split(/\s+/).filter(Boolean);let cur=[];
+w.forEach((t,i)=>{if(isNum(t)&&cur.some(isName)&&w.slice(i+1).some(isName)&&!UNIT.test(w[i+1]||'')){out.push(cur);cur=[]}cur.push(t)});if(cur.length)out.push(cur)});return out}
+function parse(w){let n=null,unit='',g=0;const rest=[],mods=[];const coffee=w.some(t=>/^(cf|cafe|phê|nâu)$/.test(t));
+w.forEach(t=>{if(t.startsWith('ít_'))mods.push(t.slice(3));else if(t==='đá'&&coffee)return;else if(n===null&&/^\d+(\.\d+)?$/.test(t))n=+t;else if(n===null&&Object.hasOwn(NUM,t))n=NUM[t];else if(UNIT.test(t))g=1;else if(PIECE.test(t)&&!unit)unit=t;else rest.push(t)});
+let name=rest.join(' ').replace(/_/g,' ');if(/^(cf|cafe|cà phê)$/.test(name)&&mods.includes('sữa'))name='cà phê sữa';
+const f=foods().find(f=>f[0]===(ALIAS[name]||name));if(!f||!(n>0))return null;
 if(!g&&!unit&&n<10)unit='cái';
-const size=!unit?1:unit==='nắm'?(f[0]==='cơm trắng'?130:100):/^(thìa|muỗng)$/.test(unit)?10:f[5];
-return item(f[0],n*size,[1,2,3,4].map(i=>f[i]*n*size/100),!!unit)}
+let size=!unit?1:unit==='nắm'?(f[0]==='cơm trắng'?130:100):/^(thìa|muỗng)$/.test(unit)?10:f[5];
+if(unit==='miếng')size=f[0]==='giò lụa'?15:30;else if(unit==='cái'&&f[0]==='giò lụa')size=15;
+let k=1;const used=[];mods.forEach(m=>{const x=/^(bánh|bún|phở|sợi)$/.test(m)&&/cháo canh|bún|phở/.test(f[0])?.75:m==='cơm'&&/cơm/.test(f[0])?.75:/^(sữa|đường)$/.test(m)&&/sữa/.test(f[0])?.7:1;if(x<1){k*=x;used.push('ít '+m)}});
+return item(f[0]+(used.length?' ('+used.join(', ')+')':''),n*size,[1,2,3,4].map(i=>f[i]*n*size*k/100),!!unit||k<1)}
 const item=(n,g,v,e)=>({m:$('meal').value,n,g:Math.round(g),v:v.map(x=>Math.round(x*10)/10),e});
 async function ask(text,file){const table=foods().map(f=>`${f[0]}: ${f[1]},${f[2]},${f[3]},${f[4]}; 1 phần=${f[5]}g`).join('\n');
 const prompt=`Bạn ước tính dinh dưỡng món ăn Việt Nam. Trả về CHỈ một mảng JSON, mỗi phần tử {"name":"tên ngắn tiếng Việt","grams":số,"kcal":số,"protein":số,"carbs":số,"fat":số}. kcal và macro là tổng cho đúng khẩu phần, không phải trên 100 g. Người dùng thường đong bằng mắt: 1 bát cơm ≈150 g; 1 nắm tay cơm ≈130 g; 1 nắm tay thịt hoặc rau ≈100 g; 1 thìa ≈10 g; 1 cốc ≈200 ml; "nửa" là một nửa. Không ghi số lượng thì lấy một phần thông thường của người lớn. Cháo canh là món sợi bánh canh của Nghệ An, không phải cháo gạo. Món xào, chiên phải tính cả dầu. Ưu tiên bảng sau (kcal, đạm, carbs, béo trên 100 g; thịt cá trong bảng là đồ sống):\n${table}\n\n${file?'Ảnh kèm theo là bữa ăn. Nếu chữ bên dưới có nói rõ thì theo chữ. ':''}Nội dung người dùng gõ: ${JSON.stringify(text)}\nNếu không có món ăn nào, trả về [].`;
@@ -229,17 +236,12 @@ if(!Array.isArray(r))throw{code:'invalid_json'};
 const num=x=>Number.isFinite(+x)&&+x>=0?+x:0;
 return r.filter(x=>x&&x.name&&+x.grams>0).map(x=>item(String(x.name).slice(0,60),+x.grams,[num(x.kcal),num(x.protein),num(x.carbs),num(x.fat)],true))}
 function commit(items,date){const d=days[date]=days[date]||{items:[],done:false};d.items.push(...items);saveDay(date);render()}
-$('add').onclick=async()=>{if(busy)return;const text=$('say').value.trim(),file=$('cam').files[0]||$('photo').files[0],date=$('day').value,m=$('meal').value;
-if(!text&&!file){$('note').textContent='Gõ món hoặc chọn ảnh.';return}
-const parts=text.split(/[;\n+]|,(?!\d)/).map(s=>s.trim()).filter(Boolean),done=[],left=[];
-if(file)left.push(...parts);else parts.forEach(p=>{const x=parse(p);x?done.push(x):left.push(p)});
-$('note').textContent='';
-if(left.length||file){if(!sample){$('note').textContent=`Chưa hiểu: ${left.join(', ')}. Ghi số lượng kèm tên (vd: 1 bát cơm, ức gà 100g), hoặc thêm ở mục Món mới. Chưa ghi gì cả.`;return}
-busy=true;$('add').disabled=true;$('add').textContent=$('camText').textContent='Đang tính...';
-try{const got=await ask(left.join(', '),file);if(!got.length)throw{code:'empty'};got.forEach(x=>x.m=m);done.push(...got)}
-catch(e){$('note').textContent={rate_limited:'Đã hết lượt dùng Claude, thử lại sau.',not_granted:'Bạn chưa cho phép trang dùng Claude. Mở lại trang để được hỏi lại.',image_rejected:'Ảnh không dùng được, chọn ảnh khác.',images_unavailable:'Màn hình này chưa gửi được ảnh. Hãy gõ tên món.',empty:'Không nhận ra món nào.'}[e.code]||'Không tính được, thử lại.';if(file)$('note').scrollIntoView({block:'nearest'});return}
-finally{busy=false;$('add').disabled=false;$('add').textContent='Tính và ghi';$('camText').textContent='Chụp ảnh món';$('cam').value=''}}
-commit(done,date);$('say').value='';$('photo').value='';const kc=Math.round(done.reduce((a,x)=>a+x.v[0],0));$('note').textContent=`Đã ghi ${done.map(x=>x.n+' '+x.g+' g').join(', ')}: ${kc} kcal.`;if(file)$('note').scrollIntoView({block:'nearest'})};
+$('add').onclick=()=>{const text=$('say').value.trim(),date=$('day').value;
+if(!text){$('note').textContent='Gõ món trước.';return}
+const done=[],left=[];split(text).forEach(w=>{const x=parse(w);x?done.push(x):left.push(w.join(' ').replace(/_/g,' '))});
+if(done.length)commit(done,date);$('say').value=left.join(', ');
+const kc=Math.round(done.reduce((a,x)=>a+x.v[0],0));
+$('note').textContent=(done.length?`Đã ghi ${done.map(x=>x.n+' '+x.g+' g').join(', ')}: ${kc} kcal. `:'')+(left.length?`Chưa hiểu: ${left.join(', ')}. Sửa trong ô rồi bấm lại, hoặc thêm ở mục Món mới.`:'')};
 $('cam').onchange=()=>{if($('cam').files[0]){openSheet($('meal').value);$('add').onclick()}};
 $('recent').onclick=e=>{const i=e.target.dataset.r;if(i!==undefined)commit([{...recent[i],v:[...recent[i].v],m:$('meal').value}],$('day').value)};
 $('log').onclick=e=>{const si=e.target.dataset.s;if(si!==undefined){const x=edit().items[si],f=+e.target.dataset.f,g=Math.max(1,Math.round(x.g*f));x.v=x.v.map(v=>Math.round(v*g/x.g*10)/10);x.g=g;saveDay($('day').value);render();return}const i=e.target.dataset.x;if(i===undefined)return;edit().items.splice(+i,1);saveDay($('day').value);render()};
@@ -269,7 +271,7 @@ $('strip').onclick=e=>{const d=e.target.dataset.d;if(d){$('day').value=d;render(
 const h=new Date().getHours();$('meal').value=h<10?'Sáng':h<14?'Trưa':h>=17&&h<21?'Tối':'Phụ';
 function ready(msg){$('addEx').disabled=false;$('add').disabled=false;$('add').textContent='Tính và ghi';$('state').textContent=msg}
 fill();render();const noPlan=!plan();tab(noPlan?'me':'today');if(noPlan)$('profile').open=true;
-ready('Bản độc lập: không cần Claude, không cần mạng. Dữ liệu chỉ lưu trên máy này, nhớ sao lưu.');
+ready('Bản 2. Không cần Claude, không cần mạng. Dữ liệu chỉ lưu trên máy này, nhớ sao lưu.');
 $('cam').parentNode.hidden=true;$('photo').parentNode.hidden=true;
 $('nAdd').onclick=()=>{const n=$('nName').value.normalize('NFC').trim().toLowerCase(),k=+$('nKcal').value,g=+$('nGram').value,pr=+$('nPro').value||0;
 if(!n||!(k>0)||!(g>0)){$('nNote').textContent='Điền tên, gram và kcal của một phần.';return}
