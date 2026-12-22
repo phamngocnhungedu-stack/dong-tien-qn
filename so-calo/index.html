@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sổ Calo</title>
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sổ Calo">
+<meta name="theme-color" content="#f7f4ee">
+
+<style>
+:root{--bg:#f7f4ee;--card:#fffdf9;--fg:#3d4a43;--mut:#7d877f;--g:#5f8a72;--line:#e8e4da;--in:#f3f1e9;--warn:#a9684a}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1f1d;--card:#242a27;--fg:#e3e6df;--mut:#9fa9a2;--g:#94bfa5;--line:#353d38;--in:#2e3531;--warn:#dfa58a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Nunito,system-ui,sans-serif}
+input,select,textarea,button{border-radius:14px!important}.strip button{border-radius:999px!important}section,details{box-shadow:0 2px 12px #0000000a;border-radius:22px!important}.big,.tri b,.side b{font-weight:700}h2,summary,button{font-weight:600}.cam{box-shadow:0 4px 14px #0002!important;border-radius:999px!important;font-weight:600!important}
+.mh button,.cam{color:var(--card)}
+main{max-width:520px;margin:auto;padding:12px 12px 150px}
+[hidden]{display:none!important}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 8px 10px}nav button{background:none;color:var(--mut)}nav button.on{color:var(--g);background:var(--bg)}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}.strip button{background:var(--card);color:var(--fg);padding:6px 0;font-weight:500;font-size:13px}.strip button.on{background:var(--g);color:var(--card)}#day{margin-bottom:10px}
+.box{background:var(--card);border:1px solid var(--warn);border-radius:12px;padding:10px;margin-bottom:12px}
+.hero{display:grid;grid-template-columns:170px 1fr;gap:12px;align-items:center}.ring{width:170px;height:170px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--g) var(--a,0deg),var(--line) 0)}.ring>div{width:138px;height:138px;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.ring .big{font-size:38px}
+.side{margin-bottom:8px}.side b{display:block;font-size:22px}
+.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:8px}.mh h2{margin:0}.mh button{width:40px;height:40px;border-radius:50%;padding:0;font-size:22px}
+.chk{font-size:15px;color:var(--fg)}
+.tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px}.tiles button{background:var(--card);color:var(--fg);text-align:left;padding:8px;border:1px solid var(--line)}.tiles b{display:block;color:var(--g);font-size:15px}
+#tab-today section{padding:10px 12px;margin-bottom:8px}#tab-today .hero{grid-template-columns:128px 1fr}#tab-today .ring{width:128px;height:128px}#tab-today .ring>div{width:104px;height:104px}#tab-today .ring .big{font-size:30px}#tab-today .ring .mut{font-size:11px}#tab-today .side{margin:0;display:flex;justify-content:space-between;align-items:center}#tab-today .side b{font-size:18px}#tab-today .macros{margin-top:6px}
+#pace button{display:block;width:100%;text-align:left;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:6px}#pace button span{display:block;font-weight:400;font-size:14px}#pace button.on{border:2px solid var(--g);color:var(--g)}
+#verdict{border-radius:16px;padding:10px 14px;margin-bottom:8px;font-size:15px;line-height:1.4}#verdict b{display:block;font-size:19px}#verdict.ok{background:#e3efe6;color:#2f5a42}#verdict.mid{background:#fbefd9;color:#7a5618}#verdict.bad{background:#f8e0d8;color:#94381f}#verdict:empty{display:none}#tableBtn{width:100%;margin-bottom:8px;background:var(--card);color:var(--g);border:1px solid var(--g);padding:8px}
+#pTable table{width:100%;border-collapse:collapse;font-size:15px}#pTable th,#pTable td{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line)}#pTable tr.bad td{color:var(--warn)}
+#sheet{position:fixed;inset:0;z-index:5;background:var(--bg);overflow:auto;padding:12px}#sheet>*{max-width:496px;margin-left:auto;margin-right:auto}#sheet .mh button{width:auto;height:auto;border-radius:999px;font-size:15px;padding:6px 18px}
+.cam{position:fixed;left:50%;transform:translateX(-50%);bottom:66px;width:min(490px,92%);background:var(--g);color:var(--card);border-radius:14px;padding:15px;text-align:center;font-weight:700;font-size:17px;box-shadow:0 4px 14px #0005}
+section,details{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 8px}summary{font-weight:700}
+input,select,textarea,button{font:inherit;font-size:16px;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px;width:100%}
+input,select,textarea{background:var(--in)}input[type=checkbox]{width:auto}
+button{background:var(--g);color:var(--card);border:0;font-weight:600}button:disabled{opacity:.5}
+.alt{background:none;border:1px solid var(--line);color:var(--g)}
+label{display:block;font-size:13px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.grid>*{min-width:0}
+.big{font-size:52px;font-weight:800;text-align:center;color:var(--g);line-height:1.1}.over{color:var(--warn)}
+.mut{color:var(--mut);font-size:13px}.warn{color:var(--warn);font-size:14px}.c{text-align:center}
+progress{width:100%;height:7px;accent-color:var(--g)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{width:auto;padding:5px 10px;font-size:14px;font-weight:400}
+.row{display:grid;grid-template-columns:1fr 30px 62px 30px auto 28px;gap:6px;align-items:center;border-top:1px solid var(--line);padding:6px 0}
+.row input{padding:5px}.row button{background:none;color:var(--warn);padding:4px 0}
+.tri{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;margin-bottom:8px}.tri div{border:1px solid var(--line);border-radius:12px;padding:8px 2px}.tri b{display:block;font-size:26px;color:var(--g)}.wk{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:6px 0;gap:8px}
+</style></head><body><main>
+<div id="tab-today">
+<div class="strip" id="strip"></div><input type="date" id="day" hidden>
+<div class="warn box" id="alert" hidden></div>
+<section><div class="hero"><div class="ring" id="ring"><div><span class="big" id="left">–</span><span class="mut" id="leftLabel"></span></div></div><div id="sum"></div></div><div id="macros" hidden></div></section>
+<div id="verdict" aria-live="polite"></div>
+<button id="tableBtn" data-open="table">Ăn bao nhiêu thì giảm bao nhiêu?</button>
+<div class="tiles" id="tiles"></div>
+<label class="chk"><input type="checkbox" id="done"> Đã ghi đủ cả ngày</label>
+<label class="cam"><span id="camText">Chụp ảnh món</span><input id="cam" type="file" accept="image/*" capture="environment" hidden></label>
+</div>
+<div id="sheet" hidden><div class="mh" style="margin-bottom:10px"><h2 id="sheetTitle"></h2><button id="close">Xong</button></div>
+<div id="pMeal">
+<div class="warn" id="note" aria-live="polite"></div>
+<section id="log"></section>
+<section><textarea id="say" rows="2" placeholder="vd: nửa bát cơm, 1 nắm tay thịt xào"></textarea>
+<button id="add" disabled>Đang tải...</button>
+<div class="mut" style="margin:8px 0 4px">Hay ăn</div><div class="chips" id="recent"></div></section>
+<details><summary>Món mới (tự nhập)</summary><div class="grid"><label>Tên món<input id="nName"></label><label>1 phần bao nhiêu gram<input id="nGram" type="number" inputmode="decimal"></label><label>Kcal 1 phần<input id="nKcal" type="number" inputmode="decimal"></label><label>Đạm g (nếu biết)<input id="nPro" type="number" inputmode="decimal"></label></div><button id="nAdd">Ghi và nhớ món</button><p class="mut" id="nNote"></p></details>
+<details><summary>Đổi bữa</summary><div class="grid"><label>Bữa<select id="meal"><option>Sáng</option><option>Trưa</option><option>Tối</option><option>Phụ</option></select></label><label>Ảnh<input id="photo" type="file" accept="image/*"></label></div></details>
+</div>
+<div id="pTable" hidden></div>
+<div id="pEx"><section><div class="grid"><label>Môn<select id="sport"><option value="6">Bơi</option><option value="3.5">Đi bộ</option><option value="4.3">Đi bộ nhanh</option><option value="8">Chạy bộ</option><option value="6">Đạp xe</option><option value="5">Tập tạ / gym</option><option value="2.8">Yoga</option><option value="6.5">Nhảy / aerobic</option></select></label><label>Số phút<input id="mins" type="number" inputmode="numeric"></label></div><label style="margin-bottom:8px">Calo theo đồng hồ (nếu có)<input id="watch" type="number" inputmode="numeric" placeholder="để trống thì trang tự ước tính"></label><button id="addEx" disabled>Ghi buổi tập</button><div id="exlog"></div><div class="mut">Calo tập là ước tính, chỉ để theo dõi. Không cộng vào mức ăn vì đã tính trong ô Vận động.</div></section></div>
+</div>
+<div id="tab-stats" hidden>
+<section><h2>Thâm hụt</h2><div id="chart"></div></section>
+<section><h2>Cân nặng</h2><div class="grid"><input id="kg" type="number" inputmode="decimal" placeholder="kg hôm nay"><button id="saveKg">Lưu cân</button></div><div id="stats"></div></section>
+</div>
+<div id="tab-me" hidden>
+<section id="paceBox" hidden><h2>Chọn mức thâm hụt</h2><div id="pace"></div><p class="mut">Tính theo 7700 kcal ≈ 1 kg. Thực tế thường giảm chậm hơn.</p></section>
+<section><h2>Mỗi ngày của tôi</h2><div id="plan"></div></section>
+<details id="profile"><summary>Sửa thông tin của tôi</summary><div class="grid">
+<label>Tuổi<input id="age" type="number" inputmode="numeric"></label>
+<label>Chiều cao (cm)<input id="height" type="number" inputmode="decimal"></label>
+<label>Cân nặng (kg)<input id="weight" type="number" inputmode="decimal"></label>
+<label>Vận động<select id="act"><option value="1.2">Ít, ngồi nhiều</option><option value="1.375">Nhẹ, 1–3 buổi/tuần</option><option value="1.55">Vừa, 3–5 buổi/tuần</option><option value="1.725">Nhiều, 6–7 buổi nặng</option></select></label>
+<label>Cân nặng mục tiêu (kg)<input id="goal" type="number" inputmode="decimal"></label>
+<label>Muốn đạt vào ngày<input id="end" type="date"></label>
+<label>Đang cho con bú<select id="bf"><option value="0">Không</option><option value="1">Có</option></select></label></div>
+</details>
+<details><summary>Sao lưu, chuyển dữ liệu</summary><p class="mut">Bấm Sao chép rồi dán vào Google Docs để cất. Muốn chuyển sang máy khác hoặc bản khác: dán vào ô dưới và bấm Nạp.</p><textarea id="backup" rows="3"></textarea><button id="exp">Sao chép dữ liệu</button> <button id="imp">Nạp dữ liệu</button><p class="mut" id="bkNote" aria-live="polite"></p></details>
+<details><summary>Cơ sở khoa học</summary><p class="mut">Nguồn: công thức Mifflin-St Jeor (1990), tổng quan so sánh công thức của Frankenfield và cộng sự (2005); đạm theo khuyến nghị của ISSN; nhu cầu khi cho con bú theo CDC. Hệ số vận động, tỷ lệ chia bữa và quy ước 7700 là gần đúng.</p>
+<p class="mut">BMR = 10×kg + 6,25×cm − 5×tuổi − 161 (Mifflin-St Jeor). TDEE = BMR × hệ số vận động, đã gồm buổi tập. Mức cần bớt = số kg cần giảm × 7700 ÷ số ngày còn lại, tối đa 500 kcal (cho con bú: 250); nếu bạn tự chọn mức ở mục Chọn mức thâm hụt thì dùng mức đó. Mức ăn không dưới BMR hoặc 1200 kcal. Ngày đạt chỉ là dự kiến, thực tế thường chậm hơn.<br>
+Sau 14 ngày ghi đủ và có cân đều, trang thay TDEE công thức bằng TDEE đo từ lượng ăn và đà cân của bạn (quy ước 1 kg ≈ 7700 kcal).<br>
+Món đánh dấu ≈ là ước lượng theo bát, nắm, thìa nên có thể lệch, nhất là món xào, chiên. Món đã có trong app được tính ngay.</p></details>
+<div class="mut c" id="state"></div>
+</div>
+</main>
+<nav><button data-t="today">Hôm nay</button><button data-t="stats">Thống kê</button><button data-t="me">Tôi</button></nav>
+<script>
+// name, kcal, protein, carbs, fat per 100 g, default grams per piece/bowl
+const BASE=[
+["cơm trắng",130,2.7,28,.3,150],["bún tươi",110,1.7,25.7,0,180],["bánh phở",143,3.2,32,0,180],["bánh mì",249,7.9,52,.8,90],["khoai lang",90,2,21,.1,130],["ngô luộc",167,4.1,35,2,150],
+["thịt lợn nạc",139,19,0,7,100],["thịt ba chỉ",260,16,0,21,80],["thịt bò",118,21,0,3.8,100],["thịt gà",199,20,0,13,100],["ức gà",165,31,0,3.6,100],["cá",100,19,0,2.5,100],["tôm",90,18,1,1,80],
+["trứng gà",166,14.8,.5,11.6,50],["trứng",166,14.8,.5,11.6,50],["đậu phụ",95,10.9,.7,5.4,80],["sữa đậu nành",28,3.1,.4,1.6,200],["sữa tươi không đường",62,3.2,4.8,3.4,180],["sữa chua",90,3.5,14,2,100],
+["rau muống luộc",23,3,3,.2,150],["rau cải luộc",17,1.7,2.5,.2,150],["bí xanh",12,.6,2.4,0,150],["cà chua",20,.6,4,.2,100],["dưa chuột",15,.8,3,.1,100],
+["cam",38,.9,8.4,.1,150],["chuối",90,1.1,22,.3,100],["táo",52,.3,14,.2,150],["lạc rang",580,26,16,49,30],["dầu ăn",900,0,0,100,10],["cà phê đen",2,.1,0,0,100],
+["thịt xào",220,18,3,15,100],["bắp cải luộc",22,1.2,4,.1,100],["cháo canh",90,4.5,13,2.2,400],["cà phê sữa",85,2,13,2.8,150]];
+const ALIAS={"cơm":"cơm trắng","thịt lợn xào":"thịt xào","thịt heo xào":"thịt xào","bắp cải":"bắp cải luộc","cf đen":"cà phê đen","cf sữa":"cà phê sữa","cafe sữa":"cà phê sữa"};
+const $=id=>document.getElementById(id),P=['age','height','weight','act','goal','end','bf'],MEALS=['Sáng','Trưa','Tối','Phụ'],SHARE={'Sáng':.25,'Trưa':.35,'Tối':.3,'Phụ':.1};
+let meta={p:{act:'1.375',bf:'0'},kg:{},food:[],u:0},days={};
+try{const o=JSON.parse(localStorage.getItem('soCalo2'));if(o){meta=o.meta;days=o.days}
+else{const v=JSON.parse(localStorage.getItem('soCalo'));if(v){const u=Date.now();Object.assign(meta.p,v.p);meta.kg=v.kg||{};meta.u=u;meta.food=(v.food||[]).map(f=>[f[0].toLowerCase(),f[1],f[2],f[3],f[4],100]);for(const d in v.log)days[d]={items:v.log[d],done:false,u}}}}catch(e){}
+let metaRef=null,dayCol=null,sample=null,busy=false,chain=Promise.resolve(),pending={},timer;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const local=()=>{try{localStorage.setItem('soCalo2',JSON.stringify({meta,days}))}catch(e){}};
+function push(key){local();if(!metaRef)return;pending[key]=1;clearTimeout(timer);timer=setTimeout(flush,600)}
+function flush(){const keys=Object.keys(pending);pending={};keys.forEach(k=>{chain=chain.then(()=>k==='meta'?metaRef.set(meta):dayCol.doc(k).set(days[k])).catch(()=>{$('state').textContent='Chưa đồng bộ được, dữ liệu vẫn lưu trên máy này.'})})}
+const saveMeta=()=>{meta.u=Date.now();push('meta')},saveDay=d=>{days[d].u=Date.now();push(d)};
+const cur=()=>days[$('day').value]||{items:[],done:false};
+const edit=()=>days[$('day').value]=days[$('day').value]||{items:[],done:false};
+const total=d=>(days[d]?.items||[]).reduce((s,x)=>s.map((n,i)=>n+x.v[i]),[0,0,0,0]);
+const vn=n=>new Date(n*864e5).toISOString().slice(0,10).split('-').reverse().join('/');
+// TDEE measured from her own log and weight trend (needs 14 full days, 8 weigh-ins)
+function measured(){const now=dayNum(today());const f=Object.keys(days).filter(d=>days[d].done&&days[d].items.length&&now-dayNum(d)<28&&dayNum(d)<=now);
+const pts=Object.keys(meta.kg).sort().filter(d=>now-dayNum(d)<28&&dayNum(d)<=now).map(d=>[dayNum(d),meta.kg[d]]);
+if(f.length<14||pts.length<8||pts[pts.length-1][0]-pts[0][0]<13)return null;
+const mx=pts.reduce((s,p)=>s+p[0],0)/pts.length,my=pts.reduce((s,p)=>s+p[1],0)/pts.length;
+const slope=pts.reduce((s,p)=>s+(p[0]-mx)*(p[1]-my),0)/pts.reduce((s,p)=>s+(p[0]-mx)**2,0);
+return{n:f.length,v:Math.round(f.reduce((s,d)=>s+total(d)[0],0)/f.length-slope*7700)}}
+function plan(){const p=meta.p,a=+p.age,h=+p.height,w=+p.weight;if(!(a>=18&&a<=80&&h>=120&&h<=210&&w>=30&&w<=200))return null;
+const bmr=10*w+6.25*h-5*a-161,bf=p.bf==='1',bmi=w/(h/100)**2,m=measured();
+const tdee=m?Math.round(Math.min(bmr*2,Math.max(bmr*1.1,m.v))):Math.round(bmr*(+p.act||1.375)+(bf?330:0));
+const goal=+p.goal||0,now=dayNum(today()),left=p.end?dayNum(p.end)-now:0,max=bf?250:500,lose=goal>0&&goal<w;
+const need=lose&&left>0?Math.round((w-goal)*7700/left):null;
+const pick=+p.pick||0;let def=goal?(lose?Math.min(max,pick||(need??(bf?250:400))):0):250,note='';
+const low=goal>0&&goal/(h/100)**2<18.5;if(bmi<18.5||low)def=0;
+const k=Math.round(Math.min(tdee,Math.max(tdee-def,bmr,1200))),real=tdee-k,pro=Math.round(1.4*w),fat=Math.round(k*.25/9);
+if(!goal)note='Nhập cân nặng mục tiêu để tính theo mục tiêu. Hiện đang tạm bớt 250 kcal.';
+else if(bmi<18.5||low)note='Cân nặng này dưới BMI 18,5 (thiếu cân), trang không đặt mức ăn giảm.';
+else if(!lose)note='Bạn đã ở mức mục tiêu. Mức ăn hiện tại để giữ cân.';
+else if(real<=0)note='Mức tiêu hao quá sát mức ăn tối thiểu. Cần tăng vận động, không nên ăn ít hơn.';
+else{const eta=vn(now+Math.ceil((w-goal)*7700/real));note=(p.end&&left<=0?'Ngày mục tiêu đã qua. ':need!==null&&need>real+10?`Để kịp ngày đã chọn cần bớt ${need} kcal/ngày, nhiều hơn mức đang áp dụng. `:'')+`Còn ${(w-goal).toFixed(1)} kg. Bớt ${real} kcal/ngày, khoảng ${(real*7/7700).toFixed(2)} kg/tuần, dự kiến đạt ${eta}.`}
+const opts=lose&&bmi>=18.5&&!low?[250,400,500].filter(x=>x<=max).map(x=>{const kc=Math.round(Math.min(tdee,Math.max(tdee-x,bmr,1200))),r=tdee-kc;return{x,kc,r,wk:r*7/7700,eta:r>0?vn(now+Math.ceil((w-goal)*7700/r)):'–'}}):[];
+return{bmr,tdee,bmi,bf,k,pro,fat,note,m,opts,pick,carb:Math.max(0,Math.round((k-pro*4-fat*9)/4))}}
+const dayNum=d=>Date.parse(d)/864e5;
+function chart(t){if(!t){$('chart').innerHTML='';return}
+const ds=[...Array(7)].map((_,i)=>new Date((dayNum(today())-6+i)*864e5).toISOString().slice(0,10));
+const v=ds.map(d=>days[d]?.items.length?Math.round(t.tdee-total(d)[0]):null),goal=t.tdee-t.k;
+const max=Math.max(goal,500,...v.map(x=>Math.abs(x||0)));const y=n=>70-n/max*55;
+$('chart').innerHTML=`<b>Thâm hụt 7 ngày (kcal)</b><svg viewBox="0 0 350 160" width="100%" role="img" aria-label="Biểu đồ thâm hụt 7 ngày">`
++v.map((n,i)=>{const x=i*50+10,l=`<text x="${x+15}" y="155" font-size="11" text-anchor="middle" fill="var(--mut)">${ds[i].slice(8)}/${ds[i].slice(5,7)}</text>`;if(n===null)return l;
+return l+`<rect x="${x}" y="${Math.min(y(n),70)}" width="30" height="${Math.abs(y(n)-70)}" rx="3" fill="${n<0?'var(--warn)':'var(--g)'}" opacity="${days[ds[i]].done?1:.35}"/><text x="${x+15}" y="${n<0?y(n)+11:y(n)-3}" font-size="11" text-anchor="middle" fill="var(--fg)">${n}</text>`}).join('')
++`<line x1="0" x2="350" y1="70" y2="70" stroke="var(--mut)"/><line x1="0" x2="350" y1="${y(goal)}" y2="${y(goal)}" stroke="var(--fg)" stroke-dasharray="4 4"/></svg><p class="mut">Nét đứt là mục tiêu ${goal}. Cột mờ là ngày chưa đánh dấu ghi đủ, nên thâm hụt đang bị tính cao hơn thật.</p>`}
+function stats(t){const now=dayNum(today());const full=n=>Object.keys(days).filter(d=>days[d].done&&days[d].items.length&&now-dayNum(d)<n&&dayNum(d)<=now);
+const w7=full(7);let h='';
+if(t&&w7.length){const def=Math.round(w7.reduce((s,d)=>s+t.tdee-total(d)[0],0)/w7.length);h+=`<div class="wk"><span>Thâm hụt trung bình (${w7.length} ngày)</span><b>${def} kcal/ngày</b></div><div class="wk"><span>Ước tính thay đổi cân</span><b>${(-def*7/7700).toFixed(2)} kg/tuần</b></div>`}
+else h+='<p class="mut">Đánh dấu "Đã ghi đủ cả ngày" để xem thâm hụt trung bình.</p>';
+const ws=Object.keys(meta.kg).sort();const last=ws.filter(d=>now-dayNum(d)<7);
+if(last.length)h+=`<div class="wk"><span>Cân trung bình 7 ngày</span><b>${(last.reduce((s,d)=>s+meta.kg[d],0)/last.length).toFixed(1)} kg</b></div>`;
+h+=ws.slice(-5).reverse().map(d=>`<div class="wk mut"><span>${d.split('-').reverse().join('/')}</span><span>${meta.kg[d]} kg</span></div>`).join('');
+$('stats').innerHTML=h}
+function pace(t){const o=t?t.opts:[];$('paceBox').hidden=!o.length;const on=t&&o.some(x=>x.x===t.pick)?t.pick:0;
+$('pace').innerHTML=(o.length?`<button data-pick="" class="${on?'':'on'}">Tự động theo ngày mục tiêu</button>`:'')+o.map(x=>`<button data-pick="${x.x}" class="${on===x.x?'on':''}"><b>Bớt ${x.r} kcal/ngày · ${x.wk.toFixed(2)} kg/tuần</b><span>Ăn ${x.kc} kcal, dự kiến đạt ${x.eta}</span></button>`).join('')}
+const gr=kcal=>Math.round(Math.abs(kcal)/7.7);
+const wkg=kcal=>gr(kcal*7)>=1000?(gr(kcal*7)/1000).toFixed(1)+' kg':gr(kcal*7)+' g';
+function verdict(t,eaten,done){const v=$('verdict');if(!t){v.className='';v.innerHTML='';return}
+let c='ok',h,x;
+if(eaten>t.tdee){c='bad';x=eaten-t.tdee;h=`<b>Trên mức giữ cân ${x} kcal: tăng khoảng ${gr(x)} g</b>Ngày nào cũng ăn thế này thì tăng khoảng ${wkg(x)}/tuần.`}
+else if(eaten>t.k){c='mid';x=t.tdee-eaten;h=`<b>Vượt mức nên ăn ${eaten-t.k} kcal</b>Chưa tăng cân. Hôm nay chỉ giảm khoảng ${gr(x)} g thay vì ${gr(t.tdee-t.k)} g.`}
+else if(!done){x=t.tdee-t.k;h=`<b>Còn được ăn ${t.k-eaten} kcal</b>`+(x>0?`Ăn đủ ${t.k} kcal mỗi ngày thì giảm khoảng ${gr(x)} g/ngày, ${wkg(x)}/tuần.`:'Ăn đúng mức này để giữ cân.')}
+else if(eaten<t.bmr){c='mid';h=`<b>Ăn quá ít</b>Bạn ăn dưới ${Math.round(t.bmr)} kcal, mức cơ thể cần khi nghỉ. Nên ăn đủ ${t.k} kcal.`}
+else{x=t.tdee-eaten;h=`<b>Hôm nay giảm khoảng ${gr(x)} g</b>Ngày nào cũng ăn thế này thì giảm khoảng ${wkg(x)}/tuần.`}
+v.className=c;v.innerHTML=h}
+function table(t){if(!t){$('pTable').innerHTML='<p class="warn">Điền thông tin ở tab Tôi trước.</p>';return}
+$('pTable').innerHTML=`<p>Mức giữ cân của bạn: <b>${t.tdee} kcal/ngày</b>.</p><section><table><tr><th>Mỗi ngày ăn</th><th>1 ngày</th><th>1 tuần</th></tr>`+[-500,-400,-250,0,250,500].map(x=>{const e=t.tdee+x,low=e<t.bmr;return`<tr class="${x>0?'bad':''}"><td>${e} kcal</td><td>${low?'Không nên':x?(x<0?'giảm ':'tăng ')+gr(x)+' g':'giữ cân'}</td><td>${low?'quá ít':x?(x<0?'giảm ':'tăng ')+wkg(x):'0 g'}</td></tr>`}).join('')+`</table></section><p class="mut">Cách tính: chênh lệch so với mức giữ cân; 7,7 kcal ≈ 1 g. Đây là ước tính cho xu hướng nhiều tuần. Cân sáng hôm sau còn lên xuống do nước, muối và thức ăn trong bụng.</p>`}
+function render(){const t=plan(),d=cur(),s=total($('day').value),over=t&&s[0]>t.k;
+const eaten=Math.round(s[0]);
+$('left').textContent=t?Math.abs(t.k-eaten):eaten;$('left').className='big'+(over?' over':'');
+$('leftLabel').textContent=t?(over?'vượt nên ăn':'kcal còn lại'):'kcal đã ăn';
+$('ring').style.setProperty('--a',(t?Math.min(360,eaten/t.k*360):0)+'deg');
+const side=(n,v)=>`<div class="side"><span class="mut">${n}</span><b>${v}</b></div>`;
+$('sum').innerHTML=side('Mức giữ cân',t?t.tdee:'–')+side('Nên ăn để giảm',t?t.k:'–')+side('Đã ăn',eaten);
+verdict(t,eaten,d.done);
+$('macros').innerHTML=t?[['Đạm',1,t.pro],['Carbs',2,t.carb],['Béo',3,t.fat]].map(([n,i,m])=>`<div class="mut">${n}<br><b>${Math.round(s[i])}</b>/${m} g<progress max="${m||1}" value="${+s[i]}"></progress></div>`).join(''):'';
+const day=$('day').value,low=t&&eaten>0&&eaten<t.bmr&&(d.done||(day===today()&&new Date().getHours()>=20));
+$('alert').hidden=!(low||!t);$('alert').textContent=!t?'Vào tab Tôi điền thông tin để biết mỗi ngày cần ăn bao nhiêu.':'Bạn đang ăn dưới mức cơ thể cần khi nghỉ. Nên ăn thêm, hoặc kiểm tra còn món chưa ghi.';
+$('strip').innerHTML=[...Array(7)].map((_,i)=>{const x=new Date((dayNum(today())-6+i)*864e5).toISOString().slice(0,10);return`<button data-d="${x}" class="${x===day?'on':''}">${x.slice(8)}/${x.slice(5,7)}</button>`}).join('');
+if(t){const base=Math.round(t.bmr),move=t.tdee-base,cut=t.tdee-t.k;
+const row=(a,b)=>`<div class="wk"><span>${a}</span><b>${b}</b></div>`;
+pace(t);$('plan').innerHTML=`<div class="tri"><div>Nên ăn<b>${t.k}</b>kcal</div><div>Tiêu hao<b>${t.tdee}</b>kcal</div><div>Thâm hụt<b>${cut}</b>kcal</div></div><p>${t.note}</p>`
++row('1. Cơ thể dùng khi nghỉ (BMR)',base)+(t.m?row('2. Vận động và sinh hoạt (đo từ số liệu của bạn)',move):row('2. Vận động và sinh hoạt',Math.round(base*((+meta.p.act||1.375)-1)))+(t.bf?row('3. Tạo sữa',330):''))
++row('Tổng tiêu hao (TDEE)',t.tdee)+row('Trừ thâm hụt',cut)+row('Mức nên ăn',t.k)
++`<p class="mut">Đạm ${t.pro} g · carbs ${t.carb} g · béo ${t.fat} g · BMI ${t.bmi.toFixed(1)}<br>Tiêu hao đã gồm buổi tập, không cộng thêm. Đây là ${t.m?'số đo từ '+t.m.n+' ngày của bạn':'ước tính theo công thức, có thể lệch 10% hoặc hơn'}.</p>`+(t.bf?'<p class="warn">Đang cho con bú: bớt tối đa 250 kcal. Hỏi bác sĩ trước khi ăn giảm.</p>':'')}
+else{const need=[['age','tuổi (18–80)',18,80],['height','chiều cao tính bằng cm, vd 158',120,210],['weight','cân nặng (kg)',30,200]].filter(([k,,lo,hi])=>!(+meta.p[k]>=lo&&+meta.p[k]<=hi)).map(x=>x[1]);
+pace(null);$('plan').innerHTML=`<p class="warn">Chưa tính được. Cần điền đúng: ${need.join('; ')}.</p>`}
+chart(t);
+const cm=$('meal').value,kcal=m=>Math.round(d.items.filter(x=>x.m===m).reduce((a,x)=>a+x.v[0],0));
+const items=d.items.map((x,i)=>[x,i]).filter(([x])=>x.m===cm);
+$('log').innerHTML=`<p class="mut">Đã ăn ${kcal(cm)}${t?' / nên '+Math.round(t.k*SHARE[cm]):''} kcal</p>`+(items.map(([x,i])=>`<div class="row"><span>${x.e?'≈ ':''}${esc(x.n)}</span><button data-s="${i}" data-f="0.75" aria-label="Ít hơn">−</button><input type="number" inputmode="decimal" data-g="${i}" value="${+x.g}" aria-label="gram"><button data-s="${i}" data-f="1.25" aria-label="Nhiều hơn">+</button><b>${Math.round(x.v[0])}</b><button data-x="${i}" aria-label="Xoá">✕</button></div>`).join('')||'<p class="mut">Chưa ghi món nào.</p>');
+const ex=(d.ex||[]).reduce((a,x)=>a+x.kcal,0),kg=meta.kg[$('day').value];
+$('tiles').innerHTML=MEALS.map(m=>`<button data-open="${m}">${m==='Phụ'?'Bữa phụ':m}<b>${kcal(m)}${t?' / '+Math.round(t.k*SHARE[m]):''}</b></button>`).join('')+`<button data-open="ex">Tập<b>${ex} kcal</b></button><button data-open="kg">Cân nặng<b>${kg?kg+' kg':'ghi'}</b></button>`;
+if(!$('sheet').hidden&&!$('pMeal').hidden)$('sheetTitle').textContent='Bữa '+cm.toLowerCase();
+$('done').checked=!!d.done;
+$('exlog').innerHTML=(d.ex||[]).map((x,i)=>`<div class="wk"><span>${esc(x.n)}, ${+x.min} phút</span><span>${x.dev?'đồng hồ ':'≈ '}${+x.kcal} kcal <button class="alt" data-e="${i}" style="width:auto;padding:2px 8px" aria-label="Xoá buổi tập">✕</button></span></div>`).join('');
+const seen={};Object.keys(days).sort().reverse().forEach(k=>[...days[k].items].reverse().forEach(x=>{const key=x.n+'|'+x.g;(seen[key]=seen[key]||{x,c:0}).c++}));
+recent=Object.values(seen).sort((a,b)=>b.c-a.c).slice(0,8).map(o=>o.x);
+$('recent').innerHTML=recent.map((x,i)=>`<button class="alt" data-r="${i}">${esc(x.n)} ${+x.g}g</button>`).join('')||'<span class="mut">Chưa có.</span>';
+stats(t)}
+let recent=[];
+const foods=()=>meta.food.concat(BASE);
+const UNIT=/^(g|gr|gam|gram|ml)$/,PIECE=/^(quả|bát|chén|cái|cốc|ly|hộp|miếng|ổ|củ|trái|nắm|thìa|muỗng)$/;
+const NUM={'nửa':.5,'một':1,'hai':2,'ba':3,'bốn':4};
+// instant parse: only known food names; anything else goes to Claude
+function parse(part){const w=part.normalize('NFC').trim().toLowerCase().replace(/(một|1) nửa|1\/2/g,'nửa').replace(/(nắm|năm) tay/g,'nắm').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)([^\d\s.])/g,'$1 $2').split(/\s+/);
+let n=null,unit='',g=0;const rest=[];
+w.forEach(t=>{if(n===null&&/^\d+(\.\d+)?$/.test(t))n=+t;else if(n===null&&t in NUM)n=NUM[t];else if(UNIT.test(t))g=1;else if(PIECE.test(t)&&!unit)unit=t;else rest.push(t)});
+const name=rest.join(' '),f=foods().find(f=>f[0]===(ALIAS[name]||name));if(!f||!(n>0))return null;
+if(!g&&!unit&&n<10)unit='cái';
+const size=!unit?1:unit==='nắm'?(f[0]==='cơm trắng'?130:100):/^(thìa|muỗng)$/.test(unit)?10:f[5];
+return item(f[0],n*size,[1,2,3,4].map(i=>f[i]*n*size/100),!!unit)}
+const item=(n,g,v,e)=>({m:$('meal').value,n,g:Math.round(g),v:v.map(x=>Math.round(x*10)/10),e});
+async function ask(text,file){const table=foods().map(f=>`${f[0]}: ${f[1]},${f[2]},${f[3]},${f[4]}; 1 phần=${f[5]}g`).join('\n');
+const prompt=`Bạn ước tính dinh dưỡng món ăn Việt Nam. Trả về CHỈ một mảng JSON, mỗi phần tử {"name":"tên ngắn tiếng Việt","grams":số,"kcal":số,"protein":số,"carbs":số,"fat":số}. kcal và macro là tổng cho đúng khẩu phần, không phải trên 100 g. Người dùng thường đong bằng mắt: 1 bát cơm ≈150 g; 1 nắm tay cơm ≈130 g; 1 nắm tay thịt hoặc rau ≈100 g; 1 thìa ≈10 g; 1 cốc ≈200 ml; "nửa" là một nửa. Không ghi số lượng thì lấy một phần thông thường của người lớn. Cháo canh là món sợi bánh canh của Nghệ An, không phải cháo gạo. Món xào, chiên phải tính cả dầu. Ưu tiên bảng sau (kcal, đạm, carbs, béo trên 100 g; thịt cá trong bảng là đồ sống):\n${table}\n\n${file?'Ảnh kèm theo là bữa ăn. Nếu chữ bên dưới có nói rõ thì theo chữ. ':''}Nội dung người dùng gõ: ${JSON.stringify(text)}\nNếu không có món ăn nào, trả về [].`;
+const r=await sample.json(prompt,file?{images:file,cache:false}:{});
+if(!Array.isArray(r))throw{code:'invalid_json'};
+const num=x=>Number.isFinite(+x)&&+x>=0?+x:0;
+return r.filter(x=>x&&x.name&&+x.grams>0).map(x=>item(String(x.name).slice(0,60),+x.grams,[num(x.kcal),num(x.protein),num(x.carbs),num(x.fat)],true))}
+function commit(items,date){const d=days[date]=days[date]||{items:[],done:false};d.items.push(...items);saveDay(date);render()}
+$('add').onclick=async()=>{if(busy)return;const text=$('say').value.trim(),file=$('cam').files[0]||$('photo').files[0],date=$('day').value,m=$('meal').value;
+if(!text&&!file){$('note').textContent='Gõ món hoặc chọn ảnh.';return}
+const parts=text.split(/[;\n+]|,(?!\d)/).map(s=>s.trim()).filter(Boolean),done=[],left=[];
+if(file)left.push(...parts);else parts.forEach(p=>{const x=parse(p);x?done.push(x):left.push(p)});
+$('note').textContent='';
+if(left.length||file){if(!sample){$('note').textContent=`Chưa hiểu: ${left.join(', ')}. Ghi số lượng kèm tên (vd: 1 bát cơm, ức gà 100g), hoặc thêm ở mục Món mới. Chưa ghi gì cả.`;return}
+busy=true;$('add').disabled=true;$('add').textContent=$('camText').textContent='Đang tính...';
+try{const got=await ask(left.join(', '),file);if(!got.length)throw{code:'empty'};got.forEach(x=>x.m=m);done.push(...got)}
+catch(e){$('note').textContent={rate_limited:'Đã hết lượt dùng Claude, thử lại sau.',not_granted:'Bạn chưa cho phép trang dùng Claude. Mở lại trang để được hỏi lại.',image_rejected:'Ảnh không dùng được, chọn ảnh khác.',images_unavailable:'Màn hình này chưa gửi được ảnh. Hãy gõ tên món.',empty:'Không nhận ra món nào.'}[e.code]||'Không tính được, thử lại.';if(file)$('note').scrollIntoView({block:'nearest'});return}
+finally{busy=false;$('add').disabled=false;$('add').textContent='Tính và ghi';$('camText').textContent='Chụp ảnh món';$('cam').value=''}}
+commit(done,date);$('say').value='';$('photo').value='';const kc=Math.round(done.reduce((a,x)=>a+x.v[0],0));$('note').textContent=`Đã ghi ${done.map(x=>x.n+' '+x.g+' g').join(', ')}: ${kc} kcal.`;if(file)$('note').scrollIntoView({block:'nearest'})};
+$('cam').onchange=()=>{if($('cam').files[0]){openSheet($('meal').value);$('add').onclick()}};
+$('recent').onclick=e=>{const i=e.target.dataset.r;if(i!==undefined)commit([{...recent[i],v:[...recent[i].v],m:$('meal').value}],$('day').value)};
+$('log').onclick=e=>{const si=e.target.dataset.s;if(si!==undefined){const x=edit().items[si],f=+e.target.dataset.f,g=Math.max(1,Math.round(x.g*f));x.v=x.v.map(v=>Math.round(v*g/x.g*10)/10);x.g=g;saveDay($('day').value);render();return}const i=e.target.dataset.x;if(i===undefined)return;edit().items.splice(+i,1);saveDay($('day').value);render()};
+$('log').onchange=e=>{const i=e.target.dataset.g,g=+e.target.value;if(i===undefined||!(g>0))return;const x=edit().items[i];x.v=x.v.map(v=>Math.round(v*g/x.g*10)/10);x.g=g;saveDay($('day').value);render()};
+$('addEx').onclick=()=>{const min=+$('mins').value,w=+meta.p.weight,o=$('sport');const kw=+$('watch').value;if(!(min>0))return;if(!(kw>0)&&!(w>0)){$('exlog').textContent='Điền cân nặng ở tab Tôi trước.';return}
+const d=edit();(d.ex=d.ex||[]).push({n:o.options[o.selectedIndex].text,min,kcal:Math.round(kw>0?kw:+o.value*w*min/60),dev:kw>0});$('watch').value='';saveDay($('day').value);$('mins').value='';render()};
+$('exlog').onclick=e=>{const i=e.target.dataset.e;if(i===undefined)return;edit().ex.splice(+i,1);saveDay($('day').value);render()};
+$('done').onchange=()=>{edit().done=$('done').checked;saveDay($('day').value);render()};
+$('saveKg').onclick=()=>{const k=+$('kg').value;if(!(k>0))return;meta.kg[$('day').value]=k;if($('day').value===today())meta.p.weight=String(k);saveMeta();$('kg').value='';fill();render()};
+$('exp').onclick=async()=>{const t=JSON.stringify({meta,days});$('backup').value=t;try{await navigator.clipboard.writeText(t);$('bkNote').textContent='Đã sao chép.'}catch(e){$('backup').select();$('bkNote').textContent='Giữ vào ô trên, chọn tất cả rồi sao chép.'}};
+let armed=false;$('imp').onclick=()=>{let o;try{o=JSON.parse($('backup').value)}catch(e){}if(!o||!o.meta||!o.meta.p||!o.days){$('bkNote').textContent='Nội dung không đúng. Dán nguyên bản đã sao chép.';return}
+if(!armed){armed=true;$('bkNote').textContent='Dữ liệu cùng ngày sẽ bị ghi đè. Bấm Nạp lần nữa để đồng ý.';return}armed=false;
+const u=Date.now();meta=o.meta;meta.kg=meta.kg||{};meta.food=meta.food||[];saveMeta();for(const d in o.days){days[d]=o.days[d];days[d].u=u;push(d)}fill();render();$('bkNote').textContent='Đã nạp dữ liệu.'};
+const fill=()=>P.forEach(i=>$(i).value=meta.p[i]??'');
+P.forEach(i=>$(i).oninput=()=>{meta.p[i]=$(i).value;saveMeta();render()});
+$('day').value=today();$('day').onchange=render;
+function tab(n){['today','stats','me'].forEach(x=>$('tab-'+x).hidden=x!==n);document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.t===n?'on':'');scrollTo(0,0)}
+document.querySelector('nav').onclick=e=>{const n=e.target.dataset.t;if(n)tab(n)};
+function openSheet(k){$('sheet').hidden=false;$('pEx').hidden=k!=='ex';$('pTable').hidden=k!=='table';$('pMeal').hidden=k==='ex'||k==='table';if(k==='table'){$('sheetTitle').textContent='Ăn bao nhiêu, giảm bao nhiêu';table(plan())}else if(k==='ex')$('sheetTitle').textContent='Buổi tập';else{$('meal').value=k;$('note').textContent=''}render();$('sheet').scrollTop=0}
+$('pace').onclick=e=>{const b=e.target.closest('button');if(!b)return;meta.p.pick=b.dataset.pick;saveMeta();render()};
+$('tiles').onclick=e=>{const k=e.target.closest('button')?.dataset.open;if(!k)return;k==='kg'?tab('stats'):openSheet(k)};
+$('tableBtn').onclick=()=>openSheet('table');
+$('close').onclick=()=>{$('sheet').hidden=true};
+$('meal').onchange=()=>render();
+$('strip').onclick=e=>{const d=e.target.dataset.d;if(d){$('day').value=d;render()}};
+
+const h=new Date().getHours();$('meal').value=h<10?'Sáng':h<14?'Trưa':h>=17&&h<21?'Tối':'Phụ';
+function ready(msg){$('addEx').disabled=false;$('add').disabled=false;$('add').textContent='Tính và ghi';$('state').textContent=msg}
+fill();render();const noPlan=!plan();tab(noPlan?'me':'today');if(noPlan)$('profile').open=true;
+ready('Bản độc lập: không cần Claude, không cần mạng. Dữ liệu chỉ lưu trên máy này, nhớ sao lưu.');
+$('cam').parentNode.hidden=true;$('photo').parentNode.hidden=true;
+$('nAdd').onclick=()=>{const n=$('nName').value.normalize('NFC').trim().toLowerCase(),k=+$('nKcal').value,g=+$('nGram').value,pr=+$('nPro').value||0;
+if(!n||!(k>0)||!(g>0)){$('nNote').textContent='Điền tên, gram và kcal của một phần.';return}
+meta.food=meta.food.filter(f=>f[0]!==n);meta.food.unshift([n,k*100/g,pr*100/g,0,0,g]);saveMeta();commit([item(n,g,[k,pr,0,0],false)],$('day').value);
+$('nName').value=$('nKcal').value=$('nGram').value=$('nPro').value='';$('nNote').textContent='Đã ghi và nhớ món này. Lần sau gõ: 1 phần '+n+'.'};
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body></html>
